@@ -20,7 +20,7 @@ Build with CMake 3.22+ in a ManiVault development environment with Qt 6 Widgets 
 
 ```powershell
 cmake -S . -B build -DManiVault_INSTALL_DIR="C:/Path/To/ManiVault"
-cmake --build build --config Release
+cmake --build build --config RelWithDebInfo
 ```
 
 The project page and publication details are available from the [Cytosplore Viewer site](https://viewer.cytosplore.org/) and the paper [Cytosplore Simian Viewer](https://doi.org/10.2312/vcbm.20231219).
