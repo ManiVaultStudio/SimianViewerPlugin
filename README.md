@@ -12,7 +12,7 @@ The view operates on point datasets and uses child cluster datasets for cross-sp
 - [`src/SimianViewerWidget.cpp`](src/SimianViewerWidget.cpp): central view UI.
 - [`src/Common/SimianOptionsAction.cpp`](src/Common/SimianOptionsAction.cpp): shared options and dataset controls.
 - [`src/Data/globalMetadata.cpp`](src/Data/globalMetadata.cpp): metadata helpers used by the view.
-- [`src/Data/SimianViewerDocumentation.pdf`](src/Data/SimianViewerDocumentation.pdf): in-project user documentation.
+- [`res/SimianViewerDocumentation.pdf`](res/SimianViewerDocumentation.pdf): in-project user documentation bundled into the plugin.
 
 ## Build
 

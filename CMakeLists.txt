@@ -2,9 +2,6 @@ cmake_minimum_required(VERSION 3.22)
 
 option(MV_UNITY_BUILD "Combine target source files into batches for faster compilation" OFF)
 
-# -----------------------------------------------------------------------------
-# ChartLegendView Plugin
-# -----------------------------------------------------------------------------
 project(SimianViewerPlugin)
 
 # -----------------------------------------------------------------------------
@@ -31,7 +28,6 @@ find_package(ManiVault COMPONENTS Core PointData ClusterData CONFIG QUIET)
 # -----------------------------------------------------------------------------
 # Source files
 # -----------------------------------------------------------------------------
-# Define the plugin sources
 set(SOURCES
     src/SimianViewerPlugin.h
     src/SimianViewerPlugin.cpp
@@ -40,74 +36,51 @@ set(SOURCES
     src/SimianViewerPlugin.json
 )
 
-set (RESOURCES
+set(RESOURCES
     res/simian_viewer_resources.qrc
 )
-set (Web
+
+set(WEB_FILES
     res/simian_viewer/simian_viewer.html
-	res/simian_viewer/simian_viewer.js
-	res/simian_viewer/simian_viewer.css
+    res/simian_viewer/simian_viewer.js
+    res/simian_viewer/simian_viewer.css
 )
 
-
-set(Data
-#    src/Data/chimp_gorilla.txt
-#	src/Data/chimp_marmoset.txt
-#    src/Data/chimp_rhesus.txt
-#	src/Data/gorilla_marmoset.txt
-#    src/Data/gorilla_rhesus.txt
-#	src/Data/human_chimp.txt
-#	src/Data/human_gorilla.txt
-#    src/Data/human_marmoset.txt
-#	src/Data/human_rhesus.txt
-#    src/Data/rhesus_marmoset.txt
+set(DATA_FILES
     src/Data/globalMetadata.h
-	src/Data/globalMetadata.cpp
+    src/Data/globalMetadata.cpp
 )
 
-set(Common
-#    src/Common/ChannelAction.cpp
-#    src/Common/ChannelAction.h
-#    src/Common/ChannelStylingAction.cpp
-#    src/Common/ChannelStylingAction.h
+set(COMMON_FILES
     src/Common/SimianOptionsAction.cpp
     src/Common/SimianOptionsAction.h
-# 	src/Common/OtherFilterSelectionAction.cpp
- #    src/Common/OtherFilterSelectionAction.h
-# 	src/Common/ClusterSelectionAction.cpp
- #    src/Common/ClusterSelectionAction.h
-# 	src/Common/SpeciesSelectionAction.cpp
-#     src/Common/SpeciesSelectionAction.h
 )
 
-
-source_group( PluginFiles FILES ${SOURCES})
-source_group( ResourceFiles FILES ${RESOURCES})
-source_group( ResourceFiles\\generated FILES ${CMAKE_CURRENT_BINARY_DIR}/qrc_simian_viewer_resources.cpp)
-source_group( DataFiles FILES ${Data})
-source_group( WebFiles FILES ${Web})
-source_group( ActionFiles FILES ${Common})
+source_group(PluginFiles FILES ${SOURCES})
+source_group(ResourceFiles FILES ${RESOURCES})
+source_group(ResourceFiles\\generated FILES ${CMAKE_CURRENT_BINARY_DIR}/qrc_simian_viewer_resources.cpp)
+source_group(DataFiles FILES ${DATA_FILES})
+source_group(WebFiles FILES ${WEB_FILES})
+source_group(ActionFiles FILES ${COMMON_FILES})
 
 qt_add_resources(RESOURCE_FILES ${RESOURCES})
 # -----------------------------------------------------------------------------
 # CMake Target
 # -----------------------------------------------------------------------------
-# Create dynamic library for the plugin
-add_library(${PROJECT_NAME} SHARED 
-    ${SOURCES} 
-    ${RESOURCE_FILES}  # This was missing
-    ${Data} 
-    ${Web} 
-    ${Common}
+add_library(${PROJECT_NAME} SHARED
+    ${SOURCES}
+    ${RESOURCE_FILES}
+    ${DATA_FILES}
+    ${WEB_FILES}
+    ${COMMON_FILES}
 )
 # -----------------------------------------------------------------------------
 # Target include directories
 # -----------------------------------------------------------------------------
-# Include ManiVault headers, including system data plugins
 target_include_directories(${PROJECT_NAME} PRIVATE
-    ${CMAKE_CURRENT_SOURCE_DIR}/src  # For SimianViewerPlugin.h
-    ${CMAKE_CURRENT_SOURCE_DIR}/src/Common  # For Common headers
-    ${CMAKE_CURRENT_SOURCE_DIR}/src/Data  # For Data headers
+    ${CMAKE_CURRENT_SOURCE_DIR}/src
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/Common
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/Data
     "${ManiVault_INCLUDE_DIR}"
 )
 # -----------------------------------------------------------------------------
@@ -121,7 +94,6 @@ set_target_properties(${PROJECT_NAME}
 )
 
 
-# Enable unity build
 if(MV_UNITY_BUILD)
     set_target_properties(${PROJECT_NAME} PROPERTIES UNITY_BUILD ON)
 endif()
@@ -129,14 +101,13 @@ endif()
 # -----------------------------------------------------------------------------
 # Target library linking
 # -----------------------------------------------------------------------------
-# Link to Qt libraries
-target_link_libraries(${PROJECT_NAME} PRIVATE Qt6::Widgets)
-target_link_libraries(${PROJECT_NAME} PRIVATE Qt6::WebEngineWidgets)
-
-# Link to ManiVault and data plugins
-target_link_libraries(${PROJECT_NAME} PRIVATE ManiVault::Core)
-target_link_libraries(${PROJECT_NAME} PRIVATE ManiVault::PointData)
-target_link_libraries(${PROJECT_NAME} PRIVATE ManiVault::ClusterData)
+target_link_libraries(${PROJECT_NAME} PRIVATE
+    Qt6::Widgets
+    Qt6::WebEngineWidgets
+    ManiVault::Core
+    ManiVault::PointData
+    ManiVault::ClusterData
+)
 
 # -----------------------------------------------------------------------------
 # Target installation

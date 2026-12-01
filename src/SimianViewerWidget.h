@@ -1,98 +1,79 @@
 #pragma once
 
-#include "PointData/PointData.h"
 #include "widgets/WebWidget.h"
-#include <QMouseEvent>
-#include <QComboBox>
 #include <QList>
+#include <QString>
+#include <QStringList>
 #include <QVariant>
-
-class QWebEngineView;
-class QWebEnginePage;
-class QWebChannel;
-
+#include <string>
 
 class SimianViewerWidget;
 
+/** Receives JavaScript calls and exposes Qt signals to the embedded page. */
 class SimianViewerCommunicationObject : public mv::gui::WebCommunicationObject
 {
     Q_OBJECT
-public:
-    SimianViewerCommunicationObject(SimianViewerWidget* parent);
 
-signals:
+  public:
+    explicit SimianViewerCommunicationObject(SimianViewerWidget *parent);
+
+  signals:
     void qt_setData(QString data);
     void qt_setClusters(QString data);
-    //void qt_resetView(QString data);
     void qt_setColor(QString data);
-    //void qt_setBackgroundColor(QString data);
     void qt_histChart(QString data);
     void qt_showFullHeatmap(QString data);
     void qt_updateSelectionColor(QString data);
     void qt_borderSelectedCrossspeciesCluster(QString data);
-    //void qt_generateScreenshot(QString data);
-    //void qt_showExplorationMode(QString data);
     void qt_inspeciesClusterCounts(QString data);
     void qt_setRangeValue(QString data);
     void qt_addAvailableData(QString name);
 
-public slots:
-    //void js_passSelectionToQt(QVariantList data);
+  public slots:
     void js_passClusterToQt(QVariant data);
     void js_removeSelectionFromScatterplot(QVariant data);
-    // void js_generatedScreenshotData(QVariant data);
 
-private:
-    SimianViewerWidget* _parent;
+  private:
+    SimianViewerWidget *_parent;
 };
 
+/** Qt web widget that bridges the Simian page and plugin actions. */
 class SimianViewerWidget : public mv::gui::WebWidget
 {
     Q_OBJECT
-public:
+
+  public:
     SimianViewerWidget();
     ~SimianViewerWidget() override;
 
     void addDataOption(const QString option);
     void setData(std::string visDataContent);
-    //void resetView(std::string visDataContent);
     void setClusters(QStringList visClusterContent);
     void setColor(QString visColorContent);
-    //void setBackgroundColor(QString visColorContent);
     void histChart(QString visColorContent);
     void showFullHeatmap(QString visColorContent);
     void updateSelectionColor(QString visColorContent);
     void borderSelectedCrossspeciesCluster(QString visColorContent);
-    //void generateScreenshot(QString visColorContent);
-    //void showExplorationMode(QString visColorContent);
     void inspeciesClusterCounts(QString visCountClusterContent);
     void setRangeValue(QString visRangeValueContent);
-protected:
 
-
-signals:
+  signals:
     void widgetInitialized();
-    //void passSelectionToQt(std::vector<std::string> selectedIDs);
     void passClusterToQt(std::string clusterName);
     void removeSelectionFromScatterplot(std::string clusterName);
-    //void generatedScreenshotData(std::string clusterName);
 
-public:
-
-    //void js_passSelectionToQt(std::vector<std::string> selectedIDs);
+  public:
     void js_passClusterToQt(std::string clusterName);
     void js_removeSelectionFromScatterplot(std::string clusterName);
-    //void js_generatedScreenshotData(std::string clusterName);
 
-private slots:
+  private slots:
     void initWebPage() override;
 
-private:
-    SimianViewerCommunicationObject* _communicationObject;
+  private:
+    SimianViewerCommunicationObject *_communicationObject;
 
-
-    /** Whether the web view has loaded and web-functions are ready to be called. */
+    /** Whether the web view is ready to receive bridge calls. */
     bool loaded;
-    /** Temporary storage for added data options until webview is loaded */
+    /** Options queued until the web view has initialized. */
     QList<QString> dataOptionBuffer;
 };

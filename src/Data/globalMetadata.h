@@ -1,20 +1,19 @@
 #pragma once
 
-#include <iostream>
-#include <fstream>
+#include <QVariantMap>
+
 #include <string>
 #include <vector>
-#include <sstream>
 
-#include <QFile>
-#include <QTextStream>
+/** Loads the packaged metadata datasets used by the Simian options. */
 class FetchMetaData
 {
+  public:
+    FetchMetaData();
 
+    /** Append CSV rows, excluding the header, to simianData. */
+    void getData(std::vector<std::vector<std::string>> *simianData);
 
-public:
-	FetchMetaData();
-
-	void  getData(std::vector<std::vector<std::string>>* simianData);
-	void  getGeneExpressionData(QVariantMap* geneExpressionFinalData);
+    /** Load the gene-expression JSON object into a QVariant map. */
+    void getGeneExpressionData(QVariantMap *geneExpressionFinalData);
 };
