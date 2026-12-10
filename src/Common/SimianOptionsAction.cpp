@@ -1,6 +1,7 @@
 #include "SimianOptionsAction.h"
 #include "../Data/globalMetadata.h"
 #include "SimianViewerPlugin.h"
+#include "QtTooltipKit.h"
 
 #include <QColor>
 #include <QIcon>
@@ -71,6 +72,40 @@ SimianOptionsAction::SimianOptionsAction(SimianViewerPlugin &simianViewerPlugin,
     _visSettingHolder.getFullHeatmapAction().setSerializationName("Full distancemap");
     _visSettingHolder.getSelectionColorAction().setSerializationName("Selection color");
     _histBarAction.setSerializationName("Cell counts");
+
+    _species1SelectAction.setIconByName("globe");
+    qttooltipkit::set(_species1SelectAction, tr("Species on the X axis"),
+        tr("Choose the first species shown in the cross-species comparison."));
+    _species2SelectAction.setIconByName("globe");
+    qttooltipkit::set(_species2SelectAction, tr("Species on the Y axis"),
+        tr("Choose the second species shown in the cross-species comparison."));
+    _neighborhoodAction.setIconByName("users");
+    qttooltipkit::set(_neighborhoodAction, tr("Cell neighborhood"),
+        tr("Choose the cell neighborhood used to find linked cluster and expression data."));
+    _scatterplotColorControlAction.setIconByName("palette");
+    qttooltipkit::set(_scatterplotColorControlAction, tr("Scatterplot color"),
+        tr("Choose which linked cluster or numeric field colors the scatterplots."));
+    qttooltipkit::set(_visSettingHolder.getPluginVisibilityAction(), tr("Comparison layout"),
+        tr("Choose pairwise or multi-species comparison layout."));
+    qttooltipkit::set(_visSettingHolder.getFullHeatmapAction(), tr("Full distance map"),
+        tr("Show the full distance map rather than only the current comparison."));
+    qttooltipkit::set(_visSettingHolder.getColorMapAction(), tr("Numeric color scale"),
+        tr("Choose the color gradient used for numeric scatterplot values."));
+    _visSettingHolder.getSelectionColorAction().setIconByName("highlighter");
+    qttooltipkit::set(_visSettingHolder.getSelectionColorAction(), tr("Selection color"),
+        tr("Choose the color used to highlight selected cells and clusters."));
+    _linkerSettingHolder.getSpecies1DEStatsLinkerAction().setIconByName("database");
+    qttooltipkit::set(_linkerSettingHolder.getSpecies1DEStatsLinkerAction(), tr("Species 1 statistics"),
+        tr("Link the differential-expression dataset used for the first species."));
+    _linkerSettingHolder.getSpecies2DEStatsLinkerAction().setIconByName("database");
+    qttooltipkit::set(_linkerSettingHolder.getSpecies2DEStatsLinkerAction(), tr("Species 2 statistics"),
+        tr("Link the differential-expression dataset used for the second species."));
+    _linkerSettingHolder.getCrossSpecies1DatasetLinkerAction().setIconByName("layer-group");
+    qttooltipkit::set(_linkerSettingHolder.getCrossSpecies1DatasetLinkerAction(), tr("Species 1 cross-species clusters"),
+        tr("Link the cross-species cluster labels for the first species."));
+    _linkerSettingHolder.getCrossSpecies2DatasetLinkerAction().setIconByName("layer-group");
+    qttooltipkit::set(_linkerSettingHolder.getCrossSpecies2DatasetLinkerAction(), tr("Species 2 cross-species clusters"),
+        tr("Link the cross-species cluster labels for the second species."));
 
     _linkerSettingHolder.getSpecies1DEStatsLinkerAction().setFilterFunction(
         [this](const Dataset<DatasetImpl> &dataset) -> bool {
