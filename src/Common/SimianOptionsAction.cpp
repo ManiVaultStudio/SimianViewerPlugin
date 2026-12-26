@@ -1630,87 +1630,38 @@ SimianOptionsAction::Widget::Widget(QWidget *parent, SimianOptionsAction *Simian
 // Package in-species cluster labels and counts for the web view.
 void SimianOptionsAction::sendClusterCountInfoToJS()
 {
-    auto dataset1 = _linkerSettingHolder.getInSpecies1DatasetLinkerAction().getCurrentDataset();
-    auto dataset2 = _linkerSettingHolder.getInSpecies2DatasetLinkerAction().getCurrentDataset();
-    const auto candidateDataset1 = mv::data().getDataset<Clusters>(dataset1.getDatasetId());
-    const auto candidateDataset2 = mv::data().getDataset<Clusters>(dataset2.getDatasetId());
-
-    std::string jsonSend = "";
-    for (const auto &cluster : candidateDataset1->getClusters())
-    {
-
-        jsonSend = jsonSend + cluster.getName().toStdString();
-        jsonSend = jsonSend + "*|*";
-        jsonSend = jsonSend + std::to_string(cluster.getNumberOfIndices());
-        jsonSend = jsonSend + "*||*";
-    }
-    jsonSend = jsonSend + "*|||*";
-    for (const auto &cluster : candidateDataset2->getClusters())
-    {
-
-        jsonSend = jsonSend + cluster.getName().toStdString();
-        jsonSend = jsonSend + "*|*";
-        jsonSend = jsonSend + std::to_string(cluster.getNumberOfIndices());
-        jsonSend = jsonSend + "*||*";
-    }
-
-    if (_linkerSettingHolder.getSmartSeqDataset1Action().getCurrentText() == "" &&
-        _linkerSettingHolder.getSmartSeqDataset2Action().getCurrentText() == "")
-    {
-        jsonSend = jsonSend + "*|||*";
-        jsonSend = jsonSend + "No Data";
-        jsonSend = jsonSend + "*|||*";
-        jsonSend = jsonSend + "No Data";
-    }
-    else
-    {
-        jsonSend = jsonSend + "*|||*";
-
-        if (_species1SelectAction.getCurrentText() == "gorilla" || _species1SelectAction.getCurrentText() == "chimp" ||
-            _species1SelectAction.getCurrentText() == "human" &&
-                _linkerSettingHolder.getSmartSeqDataset1Action().getCurrentText() != "")
-        {
-            auto smartseqdataset1 = _linkerSettingHolder.getSmartSeqDataset1Action().getCurrentDataset();
-            const auto candidateSmartSeqDataset1 = mv::data().getDataset<Clusters>(smartseqdataset1.getDatasetId());
-
-            for (const auto &cluster : candidateSmartSeqDataset1->getClusters())
-            {
-
-                jsonSend = jsonSend + cluster.getName().toStdString();
-                jsonSend = jsonSend + "*|*";
-                jsonSend = jsonSend + std::to_string(cluster.getNumberOfIndices());
-                jsonSend = jsonSend + "*||*";
-            }
+    QString counts;
+    const auto appendCounts = [&counts](const auto& dataset) {
+        if (!dataset.isValid()) {
+            counts += "No Data";
+            return;
         }
+        const auto clusters = mv::data().getDataset<Clusters>(dataset.getDatasetId());
+        if (!clusters.isValid()) {
+            counts += "No Data";
+            return;
+        }
+        for (const auto& cluster : clusters->getClusters()) {
+            counts += cluster.getName();
+            counts += "*|*";
+            counts += QString::number(cluster.getNumberOfIndices());
+            counts += "*||*";
+        }
+    };
+    appendCounts(_linkerSettingHolder.getInSpecies1DatasetLinkerAction().getCurrentDataset());
+    counts += "*|||*";
+    appendCounts(_linkerSettingHolder.getInSpecies2DatasetLinkerAction().getCurrentDataset());
+
+    const auto appendSmartSeq = [&](const QString& species, auto& picker) {
+        counts += "*|||*";
+        if ((species == "gorilla" || species == "chimp" || species == "human") && !picker.getCurrentText().isEmpty())
+            appendCounts(picker.getCurrentDataset());
         else
-        {
-            jsonSend = jsonSend + "No Data";
-        }
-
-        jsonSend = jsonSend + "*|||*";
-        if (_species2SelectAction.getCurrentText() == "gorilla" || _species2SelectAction.getCurrentText() == "chimp" ||
-            _species2SelectAction.getCurrentText() == "human" &&
-                _linkerSettingHolder.getSmartSeqDataset2Action().getCurrentText() != "")
-        {
-            auto smartseqdataset2 = _linkerSettingHolder.getSmartSeqDataset2Action().getCurrentDataset();
-
-            const auto candidateSmartSeqDataset2 = mv::data().getDataset<Clusters>(smartseqdataset2.getDatasetId());
-            for (const auto &cluster : candidateSmartSeqDataset2->getClusters())
-            {
-
-                jsonSend = jsonSend + cluster.getName().toStdString();
-                jsonSend = jsonSend + "*|*";
-                jsonSend = jsonSend + std::to_string(cluster.getNumberOfIndices());
-                jsonSend = jsonSend + "*||*";
-            }
-        }
-        else
-        {
-            jsonSend = jsonSend + "No Data";
-        }
-    }
-
-    _simianViewerPlugin.getSimianViewerWidget().inspeciesClusterCounts(QString::fromStdString(jsonSend));
+            counts += "No Data";
+    };
+    appendSmartSeq(_species1SelectAction.getCurrentText(), _linkerSettingHolder.getSmartSeqDataset1Action());
+    appendSmartSeq(_species2SelectAction.getCurrentText(), _linkerSettingHolder.getSmartSeqDataset2Action());
+    _simianViewerPlugin.getSimianViewerWidget().inspeciesClusterCounts(counts);
 }
 
 // Filter the bundled metadata for the selected species and neighborhood, then update the view and its range.
